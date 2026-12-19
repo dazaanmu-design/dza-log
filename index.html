@@ -537,6 +537,10 @@ select.form-input{appearance:none;background-image:url("data:image/svg+xml,%3Csv
         <div class="ai"><i class="fas fa-palette"></i></div>
         <div><div class="at">Edit Warna</div><div class="as">Sesuaikan warna kartu dan icon dompet.</div></div>
       </button>
+      <button class="action-card" id="wa-archive-btn" onclick="toggleArchiveWallet()">
+        <div class="ai" id="wa-archive-ico" style="color:var(--yellow,#f59e0b)"><i class="fas fa-box-archive"></i></div>
+        <div><div class="at" id="wa-archive-title">Arsipkan Dompet</div><div class="as" id="wa-archive-sub">Sembunyikan dari daftar dompet. Riwayat dan laporan tetap ada.</div></div>
+      </button>
     </div>
   </div>
 </div>
@@ -581,7 +585,7 @@ select.form-input{appearance:none;background-image:url("data:image/svg+xml,%3Csv
    2) Type: Web app, Execute as: Me, Who has access: Anyone
    3) Deploy, lalu copy URL yang berakhiran "/exec"
    ========================================================================== */
-window.DZA_LOG_BUILD='v19.8-nav-bottom-5';
+window.DZA_LOG_BUILD='v19.9-arsip-dompet';
 const CONFIG = {
   API_URL: 'https://script.google.com/macros/s/AKfycbwX1hBqRfGGXUsqkmPfwNiFaD1Y_v7DaX7J4eFXMpMvsHTPt8aAFvkhFGcH-zHi5DIy/exec'
 };
@@ -631,6 +635,8 @@ function sundayEnd(d){const x=mondayStart(d);x.setDate(x.getDate()+6);return x}
 function fDate(s){if(!s)return'';const p=s.split('-');return parseInt(p[2])+' '+MS[parseInt(p[1])-1]+' '+p[0].slice(2)}
 function fDateFull(d){const dy=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];return dy[d.getDay()]+', '+d.getDate()+' '+MO[d.getMonth()]+' '+d.getFullYear()}
 function getW(id){return S.wallets.find(w=>w.id===Number(id))}
+function isArch(w){return !!w&&(w.archived===true||String(w.archived).toUpperCase()==='TRUE')}
+function activeWallets(keep){const k=(keep||[]).map(String);return S.wallets.filter(w=>!isArch(w)||k.includes(String(w.id)))}
 function getWN(id){const w=getW(id);return w?w.name:'-'}
 function getC(id){return S.categories.find(c=>c.id===Number(id))}
 function sameId(a,b){return String(a)===String(b)}
@@ -833,20 +839,28 @@ function delTx(id){
 function rWallet(){
   const totalBal=S.wallets.reduce((s,w)=>s+w.balance,0);
   let h=`<div style="padding:21px 21px 13px"><div style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;font-weight:700;margin-bottom:5px">Total Aset</div><div style="font-size:24px;font-weight:800">${fRp(totalBal)}</div></div>`;
-  S.wallets.forEach(w=>{
+  activeWallets().forEach(w=>{
     h+=`<div class="wcard" onclick="openWalletAction(${w.id})"><div class="wi" style="background:${w.color||'var(--accent)'}">${iconMarkup(w.icon||'fa-wallet')}</div><div style="flex:1;min-width:0"><div class="wn">${w.name}</div><div class="wb">${fRp(w.balance)}</div><div style="font-size:10px;color:var(--text3);font-weight:600;margin-top:3px">Ketuk untuk kelola</div></div><i class="fas fa-chevron-right" style="color:var(--text3);font-size:11px"></i></div>`;
   });
+  const arch=S.wallets.filter(isArch);
+  if(arch.length){
+    h+=`<div onclick="S.showArch=!S.showArch;rWallet()" style="display:flex;align-items:center;gap:10px;padding:14px 21px 8px;cursor:pointer;color:var(--text2)"><i class="fas fa-box-archive" style="font-size:13px"></i><div style="flex:1;font-size:13px;font-weight:700">Arsip (${arch.length})</div><i class="fas fa-chevron-${S.showArch?'up':'down'}" style="font-size:12px"></i></div>`;
+    if(S.showArch)arch.forEach(w=>{
+      h+=`<div style="display:flex;align-items:center;gap:10px;padding:10px 21px 10px 44px;border-top:1px solid var(--border)"><div onclick="openWalletAction(${w.id})" style="flex:1;min-width:0;cursor:pointer"><div style="font-size:14px;font-weight:600;color:var(--text2)">${w.name}</div><div style="font-size:12px;color:var(--text3)">${fRp(w.balance)}</div></div><button class="icon-action" style="width:auto;padding:0 12px;font-size:12px;font-weight:700" onclick="event.stopPropagation();setWalletArchived(${w.id},false)">Kembalikan</button></div>`;
+    });
+  }
   h+=`<div style="padding:13px 21px"><button class="save-btn" onclick="openTrfModal()" style="background:linear-gradient(135deg,var(--transfer),#60a5fa)"><i class="fas fa-right-left"></i>&nbsp; Transfer Antar Dompet</button></div>`;
   document.getElementById('wallet-content').innerHTML=h;
 }
 
-function fillTransferWallets(){
+function fillTransferWallets(keep){
   const f=document.getElementById('trf-from'),t=document.getElementById('trf-to');
-  f.innerHTML=S.wallets.map(w=>`<option value="${w.id}">${w.name} (${fRp(w.balance)})</option>`).join('');
-  t.innerHTML=S.wallets.map(w=>`<option value="${w.id}">${w.name} (${fRp(w.balance)})</option>`).join('');
+  const ws=activeWallets(keep);
+  f.innerHTML=ws.map(w=>`<option value="${w.id}">${w.name} (${fRp(w.balance)})</option>`).join('');
+  t.innerHTML=ws.map(w=>`<option value="${w.id}">${w.name} (${fRp(w.balance)})</option>`).join('');
 }
 function openTrfModal(){
-  if(S.wallets.length<2){toast('Minimal 2 dompet','error');return}
+  if(activeWallets().length<2){toast('Minimal 2 dompet','error');return}
   S.trfEditId=null;fillTransferWallets();
   if(S.wallets.length>1)document.getElementById('trf-to').value=S.wallets[1].id;
   document.getElementById('trf-modal-title').textContent='Transfer Dompet';
@@ -858,7 +872,7 @@ function openTrfModal(){
 }
 function openEditTrf(tx){
   if(S.wallets.length<2){toast('Minimal 2 dompet','error');return}
-  S.trfEditId=tx.id;fillTransferWallets();
+  S.trfEditId=tx.id;fillTransferWallets([tx.walletId,tx.toWalletId]);
   document.getElementById('trf-from').value=tx.walletId;
   document.getElementById('trf-to').value=tx.toWalletId;
   setNominalValue('trf-amount',tx.amount);
@@ -1013,7 +1027,34 @@ function openWalletAction(id){
   const w=getW(id);if(!w)return;
   S.currentWalletId=id;
   document.getElementById('wallet-action-title').textContent=w.name;
+  const ar=isArch(w);
+  document.getElementById('wa-archive-title').textContent=ar?'Kembalikan Dompet':'Arsipkan Dompet';
+  document.getElementById('wa-archive-sub').textContent=ar?'Tampilkan lagi di daftar dompet dan pilihan dompet.':'Sembunyikan dari daftar dompet. Riwayat dan laporan tetap ada.';
   openM('modal-wallet-action');
+}
+function toggleArchiveWallet(){
+  const w=getW(S.currentWalletId);if(!w)return;
+  if(isArch(w)){closeM('modal-wallet-action');setWalletArchived(w.id,false);return}
+  if(String(w.id)===String(S.settings.DefaultWallet||'1')){toast('Dompet default tidak bisa diarsipkan. Ganti dulu di Pengaturan','error');return}
+  if(Math.round(Number(w.balance)||0)!==0){
+    if(confirm('Saldo '+w.name+' masih '+fRp(w.balance)+'. Pindahkan saldonya dulu ke dompet lain?')){
+      closeM('modal-wallet-action');openTrfModal();
+      const f=document.getElementById('trf-from');if(f){f.value=w.id;if(typeof setNominalValue==='function')setNominalValue('trf-amount',Math.abs(w.balance))}
+    }
+    return;
+  }
+  if(!confirm('Arsipkan '+w.name+'? Dompet ini tidak muncul lagi di daftar Dompet dan pilihan dompet saat mencatat transaksi. Riwayat dan laporan tetap ada.'))return;
+  closeM('modal-wallet-action');
+  setWalletArchived(w.id,true);
+}
+function setWalletArchived(id,archived){
+  const w=getW(id);if(!w)return;
+  callAPI('updateWallet',{id:w.id,name:w.name,icon:w.icon,color:w.color,archived:archived}).then(d=>{
+    loadData(d);
+    const nw=getW(id);
+    if(isArch(nw)!==archived){toast('Gagal: Apps Script belum mendukung arsip dompet','error');return}
+    toast(archived?'Dompet diarsipkan':'Dompet dikembalikan');
+  }).catch(e=>toast('Gagal: '+e.message,'error'));
 }
 function openWalletEditPart(part){
   const id=S.currentWalletId;
@@ -1447,7 +1488,7 @@ function rSettings(){
 
   const dw=S.settings.DefaultWallet||'1';
   h+=`<div class="set-sec"><div class="ss-title">Dompet Default</div>`;
-  S.wallets.forEach(w=>{
+  activeWallets([dw]).forEach(w=>{
     h+=`<div class="set-row" onclick="setDefW('${w.id}')">
       <div class="sri" style="background:${w.color||'var(--accent)'}22;color:${w.color||'var(--accent)'}">${iconMarkup(w.icon||'fa-wallet')}</div>
       <div class="srn">${w.name}</div>
@@ -1460,7 +1501,7 @@ function rSettings(){
   S.wallets.forEach(w=>{
     h+=`<div class="set-row">
       <div class="sri" style="background:${w.color||'var(--accent)'}22;color:${w.color||'var(--accent)'}">${iconMarkup(w.icon||'fa-wallet')}</div>
-      <div class="srn">${w.name}<div style="font-size:10px;color:var(--text3);font-weight:400;margin-top:2px">${fRp(w.balance)}</div></div>
+      <div class="srn">${w.name}<div style="font-size:10px;color:var(--text3);font-weight:400;margin-top:2px">${fRp(w.balance)}${isArch(w)?' · Diarsipkan':''}</div></div>
       <div class="inline-actions">
         <button class="icon-action" onclick="event.stopPropagation();openEditW(${w.id})"><i class="fas fa-pen"></i></button>
         <button class="icon-action danger" onclick="event.stopPropagation();delWallet(${w.id})"><i class="fas fa-trash"></i></button>
@@ -1509,9 +1550,9 @@ function renderCG(cid,sel,cb){
   document.querySelectorAll('#'+cid+' .color-opt').forEach(el=>el.addEventListener('click',()=>{cb(el.dataset.c);renderCG(cid,el.dataset.c,cb)}));
 }
 
-function fillTxWallets(){
+function fillTxWallets(keep){
   const sel=document.getElementById('add-wallet');
-  sel.innerHTML=S.wallets.map(w=>`<option value="${w.id}">${w.name}</option>`).join('');
+  sel.innerHTML=activeWallets(keep).map(w=>`<option value="${w.id}">${w.name}</option>`).join('');
 }
 function openAddModal(){
   S.txEditId=null;S.addType='expense';S.selectedCat=null;
@@ -1521,7 +1562,8 @@ function openAddModal(){
   document.getElementById('tx-btn-row').classList.remove('two');
   document.getElementById('add-amount').value='';document.getElementById('add-note').value='';document.getElementById('add-date').value=tStr();
   fillTxWallets();
-  document.getElementById('add-wallet').value=S.settings.DefaultWallet||'1';
+  const aw=document.getElementById('add-wallet');aw.value=S.settings.DefaultWallet||'1';
+  if(!aw.value&&aw.options.length)aw.value=aw.options[0].value;
   updateTT();openM('modal-add');
 }
 function openEditTx(id){
@@ -1532,7 +1574,7 @@ function openEditTx(id){
   document.getElementById('btn-save-tx').textContent='Simpan Perubahan';
   document.getElementById('btn-delete-tx').style.display='block';
   document.getElementById('tx-btn-row').classList.add('two');
-  fillTxWallets();
+  fillTxWallets([tx.walletId]);
   document.getElementById('add-wallet').value=tx.walletId;
   setNominalValue('add-amount',tx.amount);
   document.getElementById('add-note').value=tx.note||'';
