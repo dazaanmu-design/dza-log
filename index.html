@@ -453,9 +453,9 @@ body::before,body::after{display:none!important;content:none!important}
 .type-toggle button,.theme-toggle button{font-size:14px;font-weight:500;color:var(--text2)}
 .type-toggle button.a-exp,.type-toggle button.a-inc,.theme-toggle button.active{background:var(--card);color:var(--text);font-weight:600;box-shadow:0 0 0 1px var(--border)}
 .type-toggle button.a-inc{color:var(--income)}
-.cat-item,.cat-item.sel{background:transparent;border:none;border-radius:0;padding:6px 2px}
-.cat-item .ci{width:40px;height:40px;border-radius:12px;font-size:15px;transition:box-shadow .15s}
-.cat-item.sel .ci{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--accent)!important}
+.cat-item{background:transparent;border:none;border-radius:16px;padding:10px 2px 9px;gap:6px;transition:background .2s}
+.cat-item.sel{background:rgba(var(--accent-rgb),.12);border:none}
+.cat-item .ci{width:40px;height:40px;border-radius:12px;font-size:15px}
 .cat-item.sel .cl{color:var(--accent);font-weight:600}
 .cat-item .cl{color:var(--text2);font-weight:500}
 .wcard{background:transparent;border:none;border-bottom:1px solid var(--border);border-radius:0;margin:0;padding:14px 21px;box-shadow:none}
@@ -696,7 +696,7 @@ body::before,body::after{display:none!important;content:none!important}
    2) Type: Web app, Execute as: Me, Who has access: Anyone
    3) Deploy, lalu copy URL yang berakhiran "/exec"
    ========================================================================== */
-window.DZA_LOG_BUILD='v21.7';
+window.DZA_LOG_BUILD='v21.9';
 const CONFIG = {
   API_URL: 'https://script.google.com/macros/s/AKfycbwX1hBqRfGGXUsqkmPfwNiFaD1Y_v7DaX7J4eFXMpMvsHTPt8aAFvkhFGcH-zHi5DIy/exec'
 };
@@ -749,13 +749,9 @@ function balText(n){return fRp(n)}
 function eyeBtn(){return `<button class="eye-btn" type="button" onclick="toggleHideBal()" aria-label="${hideBal?'Show balance':'Hide balance'}" aria-pressed="${hideBal}"><i class="fas fa-${hideBal?'eye-slash':'eye'}"></i></button>`}
 function animNum(el,key,to){
   if(!el)return;
-  if(hideBal){el.textContent=HIDDEN_BAL;return}
-  const from=shownNum[key];shownNum[key]=to;
   if(el._raf)cancelAnimationFrame(el._raf);
-  if(reduceMotion()||from===to||typeof requestAnimationFrame!=='function'){el.textContent=fRp(to);return}
-  const f=from==null?0:from,t0=performance.now(),dur=800;
-  const step=t=>{const p=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-p,3);el.textContent=fRp(Math.round(f+(to-f)*e));if(p<1)el._raf=requestAnimationFrame(step)};
-  el._raf=requestAnimationFrame(step);
+  shownNum[key]=to;
+  el.textContent=hideBal?HIDDEN_BAL:fRp(to);
 }
 function toggleHideBal(){
   hideBal=!hideBal;
