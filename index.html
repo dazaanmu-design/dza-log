@@ -681,7 +681,7 @@ body::before,body::after{display:none!important;content:none!important}
    2) Type: Web app, Execute as: Me, Who has access: Anyone
    3) Deploy, lalu copy URL yang berakhiran "/exec"
    ========================================================================== */
-window.DZA_LOG_BUILD='v21.3';
+window.DZA_LOG_BUILD='v21.4';
 const CONFIG = {
   API_URL: 'https://script.google.com/macros/s/AKfycbwX1hBqRfGGXUsqkmPfwNiFaD1Y_v7DaX7J4eFXMpMvsHTPt8aAFvkhFGcH-zHi5DIy/exec'
 };
@@ -929,7 +929,7 @@ function rHome(){
   const other=S.transactions.filter(t=>t.date!==today);
   if(other.length){
     other.sort((a,b)=>b.date.localeCompare(a.date)||(b.createdAt||'').localeCompare(a.createdAt||''));
-    h+=`<div class="sec-title">Earlier <span class="badge">${other.length}</span></div>`;
+    h+=`<div class="sec-title">Earlier</div>`;
     other.slice(0,15).forEach(t=>h+=txItem(t));
   }
   document.getElementById('home-content').innerHTML=h;
