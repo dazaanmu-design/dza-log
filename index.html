@@ -453,9 +453,10 @@ body::before,body::after{display:none!important;content:none!important}
 .type-toggle button,.theme-toggle button{font-size:14px;font-weight:500;color:var(--text2)}
 .type-toggle button.a-exp,.type-toggle button.a-inc,.theme-toggle button.active{background:var(--card);color:var(--text);font-weight:600;box-shadow:0 0 0 1px var(--border)}
 .type-toggle button.a-inc{color:var(--income)}
-.cat-item{background:var(--card);border:1.5px solid var(--border);border-radius:14px}
-.cat-item.sel{border-color:var(--accent);background:rgba(var(--accent-rgb),.08)}
-.cat-item .ci{border-radius:10px}
+.cat-item,.cat-item.sel{background:transparent;border:none;border-radius:0;padding:6px 2px}
+.cat-item .ci{width:40px;height:40px;border-radius:12px;font-size:15px;transition:box-shadow .15s}
+.cat-item.sel .ci{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--accent)!important}
+.cat-item.sel .cl{color:var(--accent);font-weight:600}
 .cat-item .cl{color:var(--text2);font-weight:500}
 .wcard{background:transparent;border:none;border-bottom:1px solid var(--border);border-radius:0;margin:0;padding:14px 21px;box-shadow:none}
 .wcard .wi{width:38px;height:38px;border-radius:12px;font-size:15px}
@@ -680,7 +681,7 @@ body::before,body::after{display:none!important;content:none!important}
    2) Type: Web app, Execute as: Me, Who has access: Anyone
    3) Deploy, lalu copy URL yang berakhiran "/exec"
    ========================================================================== */
-window.DZA_LOG_BUILD='v21.1-en';
+window.DZA_LOG_BUILD='v21.2';
 const CONFIG = {
   API_URL: 'https://script.google.com/macros/s/AKfycbwX1hBqRfGGXUsqkmPfwNiFaD1Y_v7DaX7J4eFXMpMvsHTPt8aAFvkhFGcH-zHi5DIy/exec'
 };
@@ -1725,10 +1726,10 @@ function renderCatGrid(){
   const all=S.categories.filter(c=>c.type===S.addType).map((c,i)=>({c,i,n:use[String(c.id)]||0}))
     .sort((a,b)=>b.n-a.n||a.i-b.i).map(x=>x.c);
   const selIdx=all.findIndex(c=>c.id===S.selectedCat);
-  const showAll=S.showAllCats||selIdx>=TOP||all.length<=TOP+1;
+  const showAll=S.showAllCats||selIdx>=TOP||all.length<=TOP;
   const cats=showAll?all:all.slice(0,TOP);
   const more=document.getElementById('add-cat-more');
-  if(more)more.textContent=all.length<=TOP+1?'':(showAll?'Show fewer':'All categories ('+all.length+')');
+  if(more)more.textContent=all.length<=TOP?'':(showAll?'Show fewer':'All categories ('+all.length+')');
   document.getElementById('add-categories').innerHTML=cats.map(c=>`<div class="cat-item ${S.selectedCat===c.id?'sel':''}" data-id="${c.id}"><div class="ci" style="background:${tint(c.color)};color:${c.color}">${iconMarkup(c.icon)}</div><div class="cl">${c.name}</div></div>`).join('');
   document.querySelectorAll('#add-categories .cat-item').forEach(el=>el.addEventListener('click',()=>{S.selectedCat=Number(el.dataset.id);renderCatGrid()}));
 }
