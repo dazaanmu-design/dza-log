@@ -485,6 +485,13 @@ body::before,body::after{display:none!important;content:none!important}
 .wtotal-amount{font-size:28px;font-weight:600;letter-spacing:-.6px;font-variant-numeric:tabular-nums;color:var(--text)}
 .wtotal .eye-btn{color:var(--text2)}
 .wtotal .eye-btn:focus-visible{outline-color:var(--accent)}
+.wimg{width:100%;height:100%;object-fit:cover;display:block;border-radius:inherit}
+.wi:has(.wimg),.sri:has(.wimg),.img-prev:has(.wimg){background:none!important;overflow:hidden;padding:0}
+.img-pick{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.img-prev{width:0;height:42px;border-radius:12px;overflow:hidden;flex:none;transition:width .15s}
+.img-prev.on{width:42px}
+.img-btn{border:none;background:transparent;color:var(--accent);font:inherit;font-size:14px;font-weight:600;padding:8px 2px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.img-btn.img-rm{color:var(--text2);font-weight:500}
 </style>
 </head>
 <body>
@@ -588,7 +595,7 @@ body::before,body::after{display:none!important;content:none!important}
   <div class="modal-header"><h2 id="wallet-modal-title">New wallet</h2><button class="close-btn" onclick="closeM('modal-wallet')"><i class="fas fa-xmark"></i></button></div>
   <div class="modal-body">
     <div class="form-group"><label class="form-label">Wallet name</label><input type="text" class="form-input" id="ew-name" placeholder="Wallet name"></div>
-    <div class="form-group"><label class="form-label">Icon</label><div class="icon-grid" id="ew-icons"></div></div>
+    <div class="form-group"><label class="form-label">Icon</label><div class="img-pick"><div class="img-prev" id="ew-img-prev"></div><button type="button" class="img-btn" onclick="document.getElementById('ew-file').click()"><i class="fas fa-image"></i> Upload image</button><button type="button" class="img-btn img-rm" id="ew-img-rm" onclick="clearWalletImg()">Remove</button><input type="file" id="ew-file" accept="image/*" hidden onchange="pickWalletImg(this)"></div><div class="icon-grid" id="ew-icons"></div></div>
     <div class="form-group"><label class="form-label">Colour</label><div class="color-grid" id="ew-colors"></div></div>
     <button class="save-btn" id="btn-save-ew">Save</button>
   </div>
@@ -681,7 +688,7 @@ body::before,body::after{display:none!important;content:none!important}
    2) Type: Web app, Execute as: Me, Who has access: Anyone
    3) Deploy, lalu copy URL yang berakhiran "/exec"
    ========================================================================== */
-window.DZA_LOG_BUILD='v21.4';
+window.DZA_LOG_BUILD='v21.5';
 const CONFIG = {
   API_URL: 'https://script.google.com/macros/s/AKfycbwX1hBqRfGGXUsqkmPfwNiFaD1Y_v7DaX7J4eFXMpMvsHTPt8aAFvkhFGcH-zHi5DIy/exec'
 };
@@ -773,7 +780,9 @@ function bankLabel(icon){
   return map[icon]||'BANK';
 }
 function bankClass(icon){return String(icon||'').replace('bank-','')}
+function isImgIcon(icon){return /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+\/=]+$/.test(String(icon||''))}
 function iconMarkup(icon){
+  if(isImgIcon(icon)) return `<img class="wimg" src="${icon}" alt="">`;
   if(String(icon||'').startsWith('bank-')) return `<span class="bank-logo ${bankClass(icon)}">${bankLabel(icon)}</span>`;
   return `<i class="fas ${icon||'fa-wallet'}"></i>`;
 }
@@ -1667,13 +1676,51 @@ function setThemeMode(m){S.themeMode=m;try{localStorage.setItem('dza-theme-v21',
 function setThemeColor(c){S.settings.ThemeColor=c;applyTheme();callAPI('updateSettings',{defaultWallet:S.settings.DefaultWallet,themeColor:c}).then(d=>{loadData(d);toast('Theme updated');rSettings()}).catch(e=>toast('Failed: '+e.message,'error'))}
 function setDefW(id){S.settings.DefaultWallet=String(id);callAPI('updateSettings',{defaultWallet:String(id),themeColor:S.settings.ThemeColor}).then(d=>{loadData(d);toast('Default wallet changed');rSettings()}).catch(e=>toast('Failed','error'))}
 
-function openAddW(){S.ewId=null;S.ewIcon='fa-wallet';S.ewColor='#0060AF';document.getElementById('wallet-modal-title').textContent='New wallet';document.getElementById('ew-name').value='';renderIG('ew-icons',S.ewIcon,i=>{S.ewIcon=i});renderCG('ew-colors',S.ewColor,c=>{S.ewColor=c});openM('modal-wallet')}
-function openEditW(id){const w=getW(id);if(!w)return;S.ewId=id;S.ewIcon=w.icon||'fa-wallet';S.ewColor=w.color||'#0060AF';document.getElementById('wallet-modal-title').textContent='Edit wallet';document.getElementById('ew-name').value=w.name;renderIG('ew-icons',S.ewIcon,i=>{S.ewIcon=i});renderCG('ew-colors',S.ewColor,c=>{S.ewColor=c});openM('modal-wallet')}
+function openAddW(){S.ewId=null;S.ewIcon='fa-wallet';S.ewColor='#0060AF';document.getElementById('wallet-modal-title').textContent='New wallet';document.getElementById('ew-name').value='';renderEwIcons();renderCG('ew-colors',S.ewColor,c=>{S.ewColor=c});openM('modal-wallet')}
+function openEditW(id){const w=getW(id);if(!w)return;S.ewId=id;S.ewIcon=w.icon||'fa-wallet';S.ewColor=w.color||'#0060AF';document.getElementById('wallet-modal-title').textContent='Edit wallet';document.getElementById('ew-name').value=w.name;renderEwIcons();renderCG('ew-colors',S.ewColor,c=>{S.ewColor=c});openM('modal-wallet')}
 
 function openAddC(){S.ecId=null;S.ecType='expense';S.ecIcon='fa-tag';S.ecColor='#636E72';document.getElementById('cat-modal-title').textContent='New category';document.getElementById('ec-name').value='';updateECToggle();renderIG('ec-icons',S.ecIcon,i=>{S.ecIcon=i});renderCG('ec-colors',S.ecColor,c=>{S.ecColor=c});openM('modal-category')}
 function openEditC(id){const c=getC(id);if(!c)return;S.ecId=id;S.ecType=c.type;S.ecIcon=c.icon;S.ecColor=c.color;document.getElementById('cat-modal-title').textContent='Edit category';document.getElementById('ec-name').value=c.name;updateECToggle();renderIG('ec-icons',S.ecIcon,i=>{S.ecIcon=i});renderCG('ec-colors',S.ecColor,c=>{S.ecColor=c});openM('modal-category')}
 function updateECToggle(){document.querySelectorAll('#ec-type-toggle button').forEach(b=>{b.className='';if(b.dataset.type===S.ecType)b.className=S.ecType==='income'?'a-inc':'a-exp'})}
 
+function renderEwIcons(){
+  renderIG('ew-icons',S.ewIcon,i=>{S.ewIcon=i;renderEwImg()});
+  renderEwImg();
+}
+function renderEwImg(){
+  const img=isImgIcon(S.ewIcon);
+  const pv=document.getElementById('ew-img-prev');
+  if(pv){pv.innerHTML=img?iconMarkup(S.ewIcon):'';pv.classList.toggle('on',img)}
+  const rm=document.getElementById('ew-img-rm');if(rm)rm.style.display=img?'':'none';
+  if(img)document.querySelectorAll('#ew-icons .icon-opt.sel').forEach(el=>el.classList.remove('sel'));
+}
+function clearWalletImg(){S.ewIcon='fa-wallet';renderEwIcons()}
+function pickWalletImg(input){
+  const f=input.files&&input.files[0];input.value='';
+  if(!f)return;
+  if(!/^image\//.test(f.type||'')){toast('Choose an image file','error');return}
+  const url=URL.createObjectURL(f);const im=new Image();
+  im.onload=()=>{
+    try{
+      let out='',q=.86;
+      for(const size of [128,96,72]){
+        const c=document.createElement('canvas');c.width=c.height=size;const x=c.getContext('2d');
+        const side=Math.min(im.naturalWidth,im.naturalHeight);
+        const sx=(im.naturalWidth-side)/2,sy=(im.naturalHeight-side)/2;
+        x.fillStyle='#ffffff';x.fillRect(0,0,size,size);
+        x.drawImage(im,sx,sy,side,side,0,0,size,size);
+        out=c.toDataURL('image/webp',q);
+        if(!/^data:image\/webp/.test(out))out=c.toDataURL('image/jpeg',q);
+        if(out.length<40000)break;
+      }
+      URL.revokeObjectURL(url);
+      if(!isImgIcon(out)||out.length>=40000){toast('Image is too large','error');return}
+      S.ewIcon=out;renderEwIcons();
+    }catch(e){toast('Could not read the image','error')}
+  };
+  im.onerror=()=>{URL.revokeObjectURL(url);toast('Could not read the image','error')};
+  im.src=url;
+}
 function renderIG(cid,sel,cb){
   document.getElementById(cid).innerHTML=ICONS.map(i=>`<div class="icon-opt ${i===sel?'sel':''}" data-i="${i}">${iconMarkup(i)}</div>`).join('');
   document.querySelectorAll('#'+cid+' .icon-opt').forEach(el=>el.addEventListener('click',()=>{cb(el.dataset.i);renderIG(cid,el.dataset.i,cb)}));
