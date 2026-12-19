@@ -492,6 +492,14 @@ body::before,body::after{display:none!important;content:none!important}
 .img-prev.on{width:42px}
 .img-btn{border:none;background:transparent;color:var(--accent);font:inherit;font-size:14px;font-weight:600;padding:8px 2px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
 .img-btn.img-rm{color:var(--text2);font-weight:500}
+@keyframes slideFromR{from{opacity:0;transform:translateX(36px)}to{opacity:1;transform:none}}
+@keyframes slideFromL{from{opacity:0;transform:translateX(-36px)}to{opacity:1;transform:none}}
+.slide-l{animation:slideFromR .32s cubic-bezier(.22,.8,.3,1) both}
+.slide-r{animation:slideFromL .32s cubic-bezier(.22,.8,.3,1) both}
+#page-summary,#page-chart{overflow-x:hidden}
+.period-tabs{position:relative}
+.period-tabs .seg-ind{position:absolute;top:3px;bottom:3px;left:3px;width:calc((100% - 6px)/4);border-radius:10px;background:var(--card);box-shadow:0 0 0 1px var(--border)!important;transition:transform .32s cubic-bezier(.22,.8,.3,1);z-index:0;pointer-events:none}
+.period-tabs .period-tab{position:relative;z-index:1;background:transparent!important;box-shadow:none!important;transition:color .25s}
 </style>
 </head>
 <body>
@@ -688,7 +696,7 @@ body::before,body::after{display:none!important;content:none!important}
    2) Type: Web app, Execute as: Me, Who has access: Anyone
    3) Deploy, lalu copy URL yang berakhiran "/exec"
    ========================================================================== */
-window.DZA_LOG_BUILD='v21.5';
+window.DZA_LOG_BUILD='v21.7';
 const CONFIG = {
   API_URL: 'https://script.google.com/macros/s/AKfycbwX1hBqRfGGXUsqkmPfwNiFaD1Y_v7DaX7J4eFXMpMvsHTPt8aAFvkhFGcH-zHi5DIy/exec'
 };
@@ -1300,9 +1308,7 @@ function saveAdjustWallet(){
 // ===== SUMMARY =====
 function rSummary(){
   const p=S.summaryPeriod;
-  document.getElementById('sum-period-tabs').innerHTML=['daily','weekly','monthly','yearly'].map(k=>
-    `<div class="period-tab ${k===p?'active':''}" onclick="setSP('${k}')">${{daily:'Daily',weekly:'Weekly',monthly:'Monthly',yearly:'Yearly'}[k]}</div>`
-  ).join('');
+  renderPeriodTabs('sum-period-tabs',p,'setSP');
 
   const data=getSummaryData(p);
   let h='';
@@ -1428,16 +1434,33 @@ function getCategorySummary(period,type){
   return Object.values(map).map(r=>({...r,pct:total?((r.amount/total)*100):0})).sort((a,b)=>b.amount-a.amount);
 }
 
-function setSP(p){S.summaryPeriod=p;S.expandedSum=null;rSummary()}
+const PERIODS=['daily','weekly','monthly','yearly'];
+function renderPeriodTabs(cid,p,fn){
+  const el=document.getElementById(cid);if(!el)return;
+  const to=Math.max(0,PERIODS.indexOf(p));
+  const from=el.dataset.idx==null?to:Number(el.dataset.idx);
+  el.innerHTML=`<div class="seg-ind" style="transform:translateX(${from*100}%)"></div>`+PERIODS.map(k=>
+    `<div class="period-tab ${k===p?'active':''}" onclick="${fn}('${k}')">${{daily:'Daily',weekly:'Weekly',monthly:'Monthly',yearly:'Yearly'}[k]}</div>`
+  ).join('');
+  el.dataset.idx=to;
+  const ind=el.querySelector('.seg-ind');
+  if(from!==to&&!reduceMotion()){void ind.offsetWidth;requestAnimationFrame(()=>{ind.style.transform=`translateX(${to*100}%)`})}
+  else ind.style.transform=`translateX(${to*100}%)`;
+}
+function slideIn(id,from,to){
+  const el=document.getElementById(id);if(!el||from===to||reduceMotion())return;
+  const cls=PERIODS.indexOf(to)>PERIODS.indexOf(from)?'slide-l':'slide-r';
+  el.classList.remove('slide-l','slide-r');void el.offsetWidth;el.classList.add(cls);
+  clearTimeout(el._slideT);el._slideT=setTimeout(()=>el.classList.remove(cls),400);
+}
+function setSP(p){const from=S.summaryPeriod;S.summaryPeriod=p;S.expandedSum=null;rSummary();slideIn('summary-content',from,p)}
 function toggleSum(k){S.expandedSum=S.expandedSum===k?null:k;rSummary()}
 
 // ===== CHART =====
 function rChart(){
   const p=S.chartPeriod;
   const type=S.chartFlowType||'expense';
-  document.getElementById('chart-period-tabs').innerHTML=['daily','weekly','monthly','yearly'].map(k=>
-    `<div class="period-tab ${k===p?'active':''}" onclick="setCP('${k}')">${{daily:'Daily',weekly:'Weekly',monthly:'Monthly',yearly:'Yearly'}[k]}</div>`
-  ).join('');
+  renderPeriodTabs('chart-period-tabs',p,'setCP');
   const typeTabs=document.getElementById('chart-type-tabs');
   if(typeTabs){
     typeTabs.innerHTML=`<button class="${type==='income'?'active income':''}" onclick="setChartFlowType('income')"><i class="fas fa-arrow-up"></i>&nbsp; Income</button><button class="${type==='expense'?'active expense':''}" onclick="setChartFlowType('expense')"><i class="fas fa-arrow-down"></i>&nbsp; Expense</button>`;
@@ -1613,7 +1636,7 @@ function renderBarChart(cd,type){
   });
 }
 
-function setCP(p){S.expandedCat=null;S.chartPeriod=p;S.chartFilter=null;rChart()}
+function setCP(p){const from=S.chartPeriod;S.expandedCat=null;S.chartPeriod=p;S.chartFilter=null;rChart();slideIn('chart-content',from,p)}
 function setChartFlowType(t){S.chartFlowType=t;S.categorySummaryType=t;S.expandedCat=null;rChart()}
 function setCatSumType(t){setChartFlowType(t)}
 
