@@ -390,8 +390,8 @@ select.form-input{appearance:none;background-image:url("data:image/svg+xml,%3Csv
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 .bal-row{display:flex;align-items:center;gap:10px;margin:5px 0 13px;position:relative;z-index:1}
 .hero .bal-row .bal-amount{margin:0;font-variant-numeric:tabular-nums}
-.eye-btn{width:40px;height:40px;flex:none;border-radius:12px;border:none;background:rgba(255,255,255,.16);color:#fff;font-size:15px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .15s,background .15s}
-.eye-btn:active{transform:scale(.9);background:rgba(255,255,255,.26)}
+.eye-btn{width:40px;height:40px;flex:none;margin-left:-6px;border:none;background:transparent;color:rgba(255,255,255,.85);font-size:17px;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;border-radius:50%;transition:transform .15s,opacity .15s}
+.eye-btn:active{transform:scale(.88);opacity:.7}
 .eye-btn:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .sticky-save{position:sticky;bottom:0;z-index:2;background:var(--bg2);margin:8px -21px -34px;padding:10px 21px calc(14px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--border)}
 .cat-more{display:block;width:100%;margin-top:8px;padding:10px;min-height:40px;border:none;border-radius:10px;background:transparent;color:var(--accent);font-family:inherit;font-size:13px;font-weight:700;cursor:pointer}
@@ -419,7 +419,7 @@ select.form-input{appearance:none;background-image:url("data:image/svg+xml,%3Csv
   <div id="page-wallet" class="page">
     <div class="page-head">
       <h1>Dompet</h1>
-      <div class="sub">Kelola dan transfer antar dompet</div>
+      
     </div>
     <div class="content-area" id="wallet-content"></div>
   </div>
@@ -427,7 +427,7 @@ select.form-input{appearance:none;background-image:url("data:image/svg+xml,%3Csv
   <div id="page-summary" class="page">
     <div class="page-head">
       <h1>Ringkasan</h1>
-      <div class="sub">Laporan keuangan periodik</div>
+      
     </div>
     <div class="period-tabs" id="sum-period-tabs"></div>
     <div class="content-area" id="summary-content"></div>
@@ -436,7 +436,7 @@ select.form-input{appearance:none;background-image:url("data:image/svg+xml,%3Csv
   <div id="page-chart" class="page">
     <div class="page-head">
       <h1>Grafik</h1>
-      <div class="sub">Visualisasi arus kas periodik</div>
+      
     </div>
     <div class="period-tabs" id="chart-period-tabs"></div>
     <div class="cat-tabs chart-type-tabs" id="chart-type-tabs"></div>
@@ -448,7 +448,7 @@ select.form-input{appearance:none;background-image:url("data:image/svg+xml,%3Csv
       <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;position:relative;z-index:1">
         <div>
           <h1>Pengaturan</h1>
-          <div class="sub">Kustomisasi aplikasi dan data</div>
+          
         </div>
         <button type="button" onclick="nav('home')" style="margin-top:2px;border:none;background:transparent;color:#fff;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;padding:6px;opacity:.92;filter:drop-shadow(0 1px 3px rgba(0,0,0,.25))" aria-label="Kembali">
           <i class="fas fa-xmark"></i>
@@ -533,27 +533,27 @@ select.form-input{appearance:none;background-image:url("data:image/svg+xml,%3Csv
     <div class="action-list">
       <button class="action-card" onclick="openWalletHistory()">
         <div class="ai"><i class="fas fa-clock-rotate-left"></i></div>
-        <div><div class="at">Riwayat Transaksi</div><div class="as">Lihat semua keluar-masuk transaksi di dompet ini beserta saldonya.</div></div>
+        <div><div class="at">Riwayat Transaksi</div></div>
       </button>
       <button class="action-card" onclick="openAdjustWallet()">
         <div class="ai"><i class="fas fa-sliders"></i></div>
-        <div><div class="at">Sesuaikan Saldo</div><div class="as">Tambah atau kurangi saldo dan catat otomatis sebagai transaksi.</div></div>
+        <div><div class="at">Sesuaikan Saldo</div></div>
       </button>
       <button class="action-card" onclick="openWalletEditPart('icon')">
         <div class="ai"><i class="fas fa-icons"></i></div>
-        <div><div class="at">Edit Icon</div><div class="as">Pilih icon dompet, e-wallet, atau logo bank.</div></div>
+        <div><div class="at">Edit Icon</div></div>
       </button>
       <button class="action-card" onclick="openWalletEditPart('name')">
         <div class="ai"><i class="fas fa-pen"></i></div>
-        <div><div class="at">Edit Nama</div><div class="as">Ubah nama kantong/dompet.</div></div>
+        <div><div class="at">Edit Nama</div></div>
       </button>
       <button class="action-card" onclick="openWalletEditPart('color')">
         <div class="ai"><i class="fas fa-palette"></i></div>
-        <div><div class="at">Edit Warna</div><div class="as">Sesuaikan warna kartu dan icon dompet.</div></div>
+        <div><div class="at">Edit Warna</div></div>
       </button>
       <button class="action-card" id="wa-archive-btn" onclick="toggleArchiveWallet()">
         <div class="ai" id="wa-archive-ico" style="color:var(--yellow,#f59e0b)"><i class="fas fa-box-archive"></i></div>
-        <div><div class="at" id="wa-archive-title">Arsipkan Dompet</div><div class="as" id="wa-archive-sub">Sembunyikan dari daftar dompet. Riwayat dan laporan tetap ada.</div></div>
+        <div><div class="at" id="wa-archive-title">Arsipkan Dompet</div></div>
       </button>
     </div>
   </div>
@@ -574,7 +574,7 @@ select.form-input{appearance:none;background-image:url("data:image/svg+xml,%3Csv
   <div class="modal-body">
     <div class="form-group"><label class="form-label">Saldo Saat Ini</label><div class="form-input readonly-box" id="adj-current-balance">Rp 0</div></div>
     <div class="form-group"><label class="form-label">Saldo Akhir / Saldo Aktual</label><div class="amt-wrap"><span class="pfx">Rp</span><input type="text" inputmode="numeric" pattern="[0-9.]*" class="form-input nominal-input" id="adj-final-balance" placeholder="Masukkan total saldo dompet" autocomplete="off" oninput="updateAdjustPreview()"></div></div>
-    <div class="adjust-preview" id="adj-preview"><div><div class="ap-label">Selisih Otomatis</div><div class="ap-value neutral" id="adj-diff-text">Rp 0</div></div><div class="ap-badge" id="adj-type-badge">Isi saldo aktual dulu</div></div>
+    <div class="adjust-preview" id="adj-preview"><div><div class="ap-label">Selisih Otomatis</div><div class="ap-value neutral" id="adj-diff-text">Rp 0</div></div><div class="ap-badge" id="adj-type-badge">Isi saldo aktual</div></div>
     <div class="form-group"><label class="form-label" id="adj-category-label">Kategori</label><div class="cat-grid" id="adj-categories"></div></div>
     <div class="form-group"><label class="form-label">Catatan</label><input type="text" class="form-input" id="adj-note" placeholder="Otomatis: koreksi saldo dompet"></div>
     <div class="form-group"><label class="form-label">Tanggal</label><input type="date" class="form-input" id="adj-date"></div>
@@ -599,7 +599,7 @@ select.form-input{appearance:none;background-image:url("data:image/svg+xml,%3Csv
    2) Type: Web app, Execute as: Me, Who has access: Anyone
    3) Deploy, lalu copy URL yang berakhiran "/exec"
    ========================================================================== */
-window.DZA_LOG_BUILD='v20.1-form-teks-laporan';
+window.DZA_LOG_BUILD='v20.2-ringkas';
 const CONFIG = {
   API_URL: 'https://script.google.com/macros/s/AKfycbwX1hBqRfGGXUsqkmPfwNiFaD1Y_v7DaX7J4eFXMpMvsHTPt8aAFvkhFGcH-zHi5DIy/exec'
 };
@@ -831,7 +831,7 @@ function rHome(){
     </div>`;
 
   let h=`<div class="sec-title">Transaksi Hari Ini <span class="badge">${todayTx.length}</span></div>`;
-  if(!todayTx.length) h+=`<div class="empty-st"><i class="fas fa-receipt"></i><p>Belum ada transaksi hari ini.<br>Ketuk + untuk menambahkan.</p></div>`;
+  if(!todayTx.length) h+=`<div class="empty-st"><i class="fas fa-receipt"></i><p>Belum ada transaksi hari ini</p></div>`;
   else{todayTx.sort((a,b)=>(b.createdAt||'').localeCompare(a.createdAt||''));todayTx.forEach(t=>h+=txItem(t));}
 
   const other=S.transactions.filter(t=>t.date!==today);
@@ -881,7 +881,7 @@ function rWallet(){
   const totalBal=S.wallets.reduce((s,w)=>s+w.balance,0);
   let h=`<div style="padding:21px 21px 13px"><div style="font-size:12px;color:var(--text3);text-transform:uppercase;letter-spacing:1px;font-weight:700;margin-bottom:5px">Total Aset</div><div style="font-size:24px;font-weight:800;font-variant-numeric:tabular-nums" id="wallet-total">${hideBal?HIDDEN_BAL:fRp(shownNum.wtotal==null?0:shownNum.wtotal)}</div></div>`;
   activeWallets().forEach(w=>{
-    h+=`<div class="wcard" onclick="openWalletAction(${w.id})"><div class="wi" style="background:${w.color||'var(--accent)'}">${iconMarkup(w.icon||'fa-wallet')}</div><div style="flex:1;min-width:0"><div class="wn">${w.name}</div><div class="wb">${balText(w.balance)}</div><div style="font-size:12px;color:var(--text3);font-weight:600;margin-top:3px">Ketuk untuk kelola</div></div><i class="fas fa-chevron-right" style="color:var(--text3);font-size:12px"></i></div>`;
+    h+=`<div class="wcard" onclick="openWalletAction(${w.id})"><div class="wi" style="background:${w.color||'var(--accent)'}">${iconMarkup(w.icon||'fa-wallet')}</div><div style="flex:1;min-width:0"><div class="wn">${w.name}</div><div class="wb">${balText(w.balance)}</div></div><i class="fas fa-chevron-right" style="color:var(--text3);font-size:12px"></i></div>`;
   });
   const arch=S.wallets.filter(isArch);
   if(arch.length){
@@ -1071,21 +1071,20 @@ function openWalletAction(id){
   document.getElementById('wallet-action-title').textContent=w.name;
   const ar=isArch(w);
   document.getElementById('wa-archive-title').textContent=ar?'Kembalikan Dompet':'Arsipkan Dompet';
-  document.getElementById('wa-archive-sub').textContent=ar?'Tampilkan lagi di daftar dompet dan pilihan dompet.':'Sembunyikan dari daftar dompet. Riwayat dan laporan tetap ada.';
   openM('modal-wallet-action');
 }
 function toggleArchiveWallet(){
   const w=getW(S.currentWalletId);if(!w)return;
   if(isArch(w)){closeM('modal-wallet-action');setWalletArchived(w.id,false);return}
-  if(String(w.id)===String(S.settings.DefaultWallet||'1')){toast('Dompet default tidak bisa diarsipkan. Ganti dulu di Pengaturan','error');return}
+  if(String(w.id)===String(S.settings.DefaultWallet||'1')){toast('Dompet default tidak bisa diarsipkan','error');return}
   if(Math.round(Number(w.balance)||0)!==0){
-    if(confirm('Saldo '+w.name+' masih '+fRp(w.balance)+'. Pindahkan saldonya dulu ke dompet lain?')){
+    if(confirm('Saldo '+w.name+' masih '+fRp(w.balance)+'. Pindahkan dulu?')){
       closeM('modal-wallet-action');openTrfModal();
       const f=document.getElementById('trf-from');if(f){f.value=w.id;if(typeof setNominalValue==='function')setNominalValue('trf-amount',Math.abs(w.balance))}
     }
     return;
   }
-  if(!confirm('Arsipkan '+w.name+'? Dompet ini tidak muncul lagi di daftar Dompet dan pilihan dompet saat mencatat transaksi. Riwayat dan laporan tetap ada.'))return;
+  if(!confirm('Arsipkan '+w.name+'?'))return;
   closeM('modal-wallet-action');
   setWalletArchived(w.id,true);
 }
@@ -1145,7 +1144,7 @@ function updateAdjustPreview(){
   if(!data){
     S.adjType=null;S.adjCat=null;
     diffText.className='ap-value neutral';diffText.textContent='Rp 0';
-    badge.className='ap-badge';badge.textContent='Isi saldo aktual dulu';
+    badge.className='ap-badge';badge.textContent='Isi saldo aktual';
     if(label)label.textContent='Kategori';
     renderAdjCatGrid();
     return;
@@ -1154,15 +1153,15 @@ function updateAdjustPreview(){
   S.adjType=data.type;
   if(data.diff>0){
     diffText.className='ap-value income';diffText.textContent='+'+fRp(data.amount);
-    badge.className='ap-badge income';badge.textContent='Dicatat sebagai pemasukan';
+    badge.className='ap-badge income';badge.textContent='Pemasukan';
     if(label)label.textContent='Kategori Pemasukan';
   }else if(data.diff<0){
     diffText.className='ap-value expense';diffText.textContent='-'+fRp(data.amount);
-    badge.className='ap-badge expense';badge.textContent='Dicatat sebagai pengeluaran';
+    badge.className='ap-badge expense';badge.textContent='Pengeluaran';
     if(label)label.textContent='Kategori Pengeluaran';
   }else{
     diffText.className='ap-value neutral';diffText.textContent='Rp 0';
-    badge.className='ap-badge';badge.textContent='Saldo sudah sama';
+    badge.className='ap-badge';badge.textContent='Saldo sama';
     if(label)label.textContent='Kategori';
   }
   renderAdjCatGrid();
@@ -1172,7 +1171,7 @@ function renderAdjCatGrid(){
   const el=document.getElementById('adj-categories');
   if(!el)return;
   if(!S.adjType){
-    el.innerHTML='<div style="grid-column:1/-1;padding:13px;border-radius:13px;background:var(--card);color:var(--text3);font-size:12px;text-align:center">Masukkan saldo akhir untuk menentukan pemasukan atau pengeluaran otomatis.</div>';
+    el.innerHTML='<div style="grid-column:1/-1;padding:13px;border-radius:13px;background:var(--card);color:var(--text3);font-size:12px;text-align:center">Isi saldo aktual dulu</div>';
     return;
   }
   const cats=S.categories.filter(c=>c.type===S.adjType);
@@ -1346,15 +1345,14 @@ function rChart(){
   const cd=getChartData(p);
   const activeFilter=getActiveChartFilter();
   const title=type==='income'?'Grafik Pemasukan':'Grafik Pengeluaran';
-  const subtitle=type==='income'?'Ketuk bar grafik untuk memfilter ringkasan dan kategori pemasukan.':'Ketuk bar grafik untuk memfilter ringkasan dan kategori pengeluaran.';
-  let h=`<div class="chart-wrap" style="margin-top:13px"><h3>${title}</h3><div style="font-size:12px;color:var(--text3);margin:-8px 0 13px;line-height:1.4">${subtitle}</div><div style="position:relative;height:220px"><canvas id="main-chart"></canvas></div>
+  let h=`<div class="chart-wrap" style="margin-top:13px"><h3>${title}</h3><div style="position:relative;height:220px"><canvas id="main-chart"></canvas></div>
     <div style="display:flex;justify-content:center;gap:21px;margin-top:13px">
       <div style="display:flex;align-items:center;gap:5px;font-size:12px;color:var(--text2)"><div style="width:10px;height:10px;border-radius:3px;background:${type==='income'?'var(--income)':'var(--expense)'}"></div>${type==='income'?'Pemasukan':'Pengeluaran'}</div>
     </div>
   </div>`;
 
   if(activeFilter){
-    h+=`<div style="margin:0 21px 13px;padding:12px 13px;background:var(--card);border:1px solid var(--border);border-radius:13px;display:flex;align-items:center;gap:10px;box-shadow:var(--shadow)"><div style="flex:1;min-width:0"><div style="font-size:12px;color:var(--text3);font-weight:800;text-transform:uppercase;letter-spacing:.8px">Filter Aktif</div><div style="font-size:12px;font-weight:800;margin-top:2px">${activeFilter.label}</div></div><button class="icon-action" onclick="clearChartFilter()" title="Reset filter"><i class="fas fa-rotate-left"></i></button></div>`;
+    h+=`<div style="margin:0 21px 13px;padding:12px 13px;background:var(--card);border:1px solid var(--border);border-radius:13px;display:flex;align-items:center;gap:10px;box-shadow:var(--shadow)"><div style="flex:1;min-width:0"><div style="font-size:12px;font-weight:800;margin-top:2px">${activeFilter.label}</div></div><button class="icon-action" onclick="clearChartFilter()" title="Reset filter"><i class="fas fa-rotate-left"></i></button></div>`;
   }
 
   h+=`<div class="sec-title">Ringkasan ${type==='income'?'Pemasukan':'Pengeluaran'} ${activeFilter?'<span class="badge">Filter</span>':''}</div>`;
@@ -1367,7 +1365,7 @@ function rChart(){
     const range=summaryKeyToRange(r.key,p);
     const isActive=activeFilter&&activeFilter.key===r.key;
     const onclick=range?`onclick="setChartFilterFromSummary('${r.key}','${String(r.label).replace(/'/g,"\\'")}','${range.start}','${range.end}')"`:'';
-    h+=`<div class="sum-row chart-filter-row ${isActive?'active-filter':''}" ${onclick}><div class="sr-period">${r.label}<small style="display:block;font-size:12px;color:var(--text3);font-weight:500;margin-top:2px">${isActive?'Filter aktif · ketuk bar chart atau reset':'Ketuk untuk filter kategori'}</small></div><div class="sr-amts"><div class="${type==='income'?'sr-inc':'sr-exp'}">${type==='income'?'+':'-'}${fRp(val)}</div></div><i class="fas fa-filter" style="color:var(--text3);font-size:12px;margin-left:6px"></i></div>`;
+    h+=`<div class="sum-row chart-filter-row ${isActive?'active-filter':''}" ${onclick}><div class="sr-period">${r.label}<small style="display:block;font-size:12px;color:var(--text3);font-weight:500;margin-top:2px">${isActive?'Filter aktif':''}</small></div><div class="sr-amts"><div class="${type==='income'?'sr-inc':'sr-exp'}">${type==='income'?'+':'-'}${fRp(val)}</div></div><i class="fas fa-filter" style="color:var(--text3);font-size:12px;margin-left:6px"></i></div>`;
   });
 
   h+=renderCategorySummary(p);
@@ -1394,14 +1392,12 @@ function renderCategorySummary(period){
   const type=S.chartFlowType||S.categorySummaryType||'expense';
   const rows=getCategorySummary(period,type);
   const activeFilter=getActiveChartFilter();
-  const adjN=(activeFilter?S.transactions.filter(t=>txInChartFilter(t,activeFilter)):getChartScopeTransactions(period,true)).filter(t=>isAdjTx(t)&&t.type===type).length;
   let h=`<div class="sec-title">${type==='income'?'Pemasukan':'Pengeluaran'} per Kategori ${activeFilter?'<span class="badge">Filter</span>':''}</div>`;
-  if(adjN)h+=`<div class="adj-note">Koreksi saldo tidak dihitung di laporan (${adjN} transaksi). Riwayatnya tetap ada di dompet masing-masing.</div>`;
   if(!rows.length)return h+`<div class="empty-st"><i class="fas fa-tags"></i><p>Belum ada data kategori ${type==='income'?'pemasukan':'pengeluaran'}.</p></div>`;
   rows.forEach((r,i)=>{
     const key=String(r.id);
     const isOpen=S.expandedCat===key;
-    h+=`<div class="cat-sum-row ${isOpen?'open':''}" onclick="toggleCatSum('${key}')"><div class="rank">${i+1}</div><div class="ci" style="background:${r.color}">${iconMarkup(r.icon)}</div><div class="cn">${r.name}<small>${r.count} transaksi · ketuk untuk detail</small></div><div class="ca" style="color:${type==='income'?'var(--income)':'var(--expense)'}">${fRp(r.amount)}<small>${r.pct.toFixed(1).replace('.',',')}% dari total</small></div><i class="fas fa-chevron-right cat-arrow"></i></div>`;
+    h+=`<div class="cat-sum-row ${isOpen?'open':''}" onclick="toggleCatSum('${key}')"><div class="rank">${i+1}</div><div class="ci" style="background:${r.color}">${iconMarkup(r.icon)}</div><div class="cn">${r.name}<small>${r.count} transaksi</small></div><div class="ca" style="color:${type==='income'?'var(--income)':'var(--expense)'}">${fRp(r.amount)}<small>${r.pct.toFixed(1).replace('.',',')}% dari total</small></div><i class="fas fa-chevron-right cat-arrow"></i></div>`;
     h+=`<div class="cat-detail ${isOpen?'show':''}">`;
     if(isOpen){
       const txs=getCategoryTransactions(period,type,r.id);
@@ -1570,7 +1566,7 @@ function rSettings(){
   });
   h+=`<div class="add-btn" onclick="openAddC()"><i class="fas fa-plus"></i> Tambah Kategori</div></div>`;
 
-  h+=`<div class="app-info"><div class="v">DZA Log</div><div>Pencatatan Keuangan Personal v3.0 Fast Save</div><div style="margin-top:3px">Data tersimpan di Google Spreadsheet</div></div>`;
+  h+=`<div class="app-info"><div class="v">DZA Log</div><div>${window.DZA_LOG_BUILD||''}</div></div>`;
   document.getElementById('settings-content').innerHTML=h;
 }
 
@@ -1634,7 +1630,7 @@ function isAdjTx(t){
   if(c&&/adjust|penyesuaian|koreksi/i.test(String(c.name||'')))return true;
   return /^penyesuaian saldo/i.test(String(t.note||''));
 }
-function reportTx(){return S.transactions.filter(t=>!isAdjTx(t))}
+function reportTx(){return S.transactions}
 function catUsage(type){
   const n={};S.transactions.forEach(t=>{if(t.type===type&&t.categoryId!=null){const k=String(t.categoryId);n[k]=(n[k]||0)+1}});return n;
 }
